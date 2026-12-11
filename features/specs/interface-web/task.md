@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Aplicar em todas as telas e componentes os tokens existentes, estilos responsivos, foco, contraste, estados desabilitados e acessibilidade.
 - [ ] Testar componentes e estados com Vitest/Testing Library, incluindo validações, carregamento, vazio, erro, filtros e cancelamento.
 - [ ] Testar em `frontend/test/app.integration.test.tsx` o fluxo completo pela interface: cadastro → tarefas → criar → listar → editar → concluir → filtrar → excluir → logout.
 - [ ] Verificar uma requisição real do frontend ao backend sem erro de CORS e confirmar `VITE_API_URL` no `.env.example`.
@@ -24,3 +23,4 @@
 - [x] Integrar em `frontend/src/pages/Tasks.tsx` criação e listagem da API, atualizando a lista somente após sucesso.
 - [x] Integrar edição e conclusão/reabertura da tarefa ao `PUT /tasks/:id`, mantendo o estado visual após resposta válida.
 - [x] Integrar exclusão ao `DELETE /tasks/:id`, usando confirmação e removendo a tarefa somente após sucesso.
+- [x] Aplicar em todas as telas e componentes os tokens existentes, estilos responsivos, foco, contraste, estados desabilitados e acessibilidade.
