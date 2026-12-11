@@ -4,6 +4,9 @@ const sqlite3 = require("sqlite3");
 
 let database;
 
+// Caminhos relativos em DATABASE_FILE partem da raiz do projeto (onde fica o .env).
+const PROJECT_ROOT = path.join(__dirname, "..", "..", "..");
+
 const DEFAULT_DATABASE_FILE = path.join(
   __dirname,
   "..",
@@ -18,7 +21,7 @@ function resolveDatabaseFile() {
     return DEFAULT_DATABASE_FILE;
   }
 
-  return path.resolve(configured);
+  return path.resolve(PROJECT_ROOT, configured);
 }
 
 function openDatabase(fileName) {

@@ -77,4 +77,12 @@ describe("database", () => {
     expect(fileName.startsWith(os.tmpdir())).toBe(false);
     expect(fileName).toMatch(/backend[\\/]data[\\/]cenario-3-nexus\.db$/);
   });
+
+  test("resolve DATABASE_FILE relativo a partir da raiz do projeto", () => {
+    process.env.DATABASE_FILE = "./backend/data/outro.db";
+
+    expect(database.resolveDatabaseFile()).toBe(
+      path.join(__dirname, "..", "data", "outro.db"),
+    );
+  });
 });
