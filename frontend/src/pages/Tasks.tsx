@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import * as api from "../services/api";
 import TaskForm from "../components/TaskForm";
+import TaskList from "../components/TaskList";
 
 type Filter = "all" | "pending" | "completed";
 
@@ -14,6 +15,7 @@ export default function Tasks() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [editingTask, setEditingTask] = useState<api.Task | null>(null);
 
   async function loadTasks(nextFilter = filter) {
     if (!token) {
@@ -177,43 +179,16 @@ export default function Tasks() {
           <div className="loading-state" role="status">
             Carregando tarefas…
           </div>
-        ) : visibleTasks.length === 0 ? (
-          <div className="empty-state">
-            <p>Você ainda não tem tarefas neste filtro.</p>
-            <button
-              className="button button--primary"
-              onClick={() => document.getElementById("task-title")?.focus()}
-            >
-              Criar primeira tarefa
-            </button>
-          </div>
         ) : (
-          <div className="task-list">
-            {visibleTasks.map((task) => (
-              <article className="task-card card" key={task.id}>
-                <div>
-                  <h2 className={task.completed ? "task-completed" : ""}>
-                    {task.title}
-                  </h2>
-                  {task.description && <p>{task.description}</p>}
-                </div>
-                <div className="task-actions">
-                  <button
-                    className="button button--secondary"
-                    onClick={() => void toggleTask(task)}
-                  >
-                    {task.completed ? "Reabrir" : "Concluir"}
-                  </button>
-                  <button
-                    className="button button--danger"
-                    onClick={() => setDeleteId(task.id)}
-                  >
-                    Excluir
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+          <TaskList
+            tasks={visibleTasks}
+            onToggle={(task) => void toggleTask(task)}
+            onEdit={(task) => setEditingTask(task)}
+            onDelete={(task) => setDeleteId(task.id)}
+            onCreate={() =>
+              document.getElementById("task-title")?.focus()
+            }
+          />
         )}
 
         {deleteId && (
