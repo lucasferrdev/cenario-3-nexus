@@ -1,0 +1,115 @@
+const path = require("path");
+const sqlite3 = require("sqlite3");
+
+let database;
+
+function resolveDatabaseFile() {
+  return (
+    process.env.DATABASE_FILE ||
+    path.join(__dirname, "..", "..", "data", "cenario-3-nexus.db")
+  );
+}
+
+function openDatabase(fileName) {
+  return new Promise((resolve, reject) => {
+    const db = new sqlite3.Database(fileName, (error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve(db);
+    });
+  });
+}
+
+function run(db, sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.run(sql, params, function onRun(error) {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve({ changes: this.changes, lastID: this.lastID });
+    });
+  });
+}
+
+function get(db, sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.get(sql, params, (error, row) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve(row);
+    });
+  });
+}
+
+function all(db, sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.all(sql, params, (error, rows) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve(rows);
+    });
+  });
+}
+
+function close(db) {
+  return new Promise((resolve, reject) => {
+    db.close((error) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve();
+    });
+  });
+}
+
+async function initializeDatabase() {
+  if (database) {
+    return database;
+  }
+
+  const fileName = resolveDatabaseFile();
+  database = await openDatabase(fileName);
+
+  await run(
+    database,
+    `CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    )`,
+  );
+
+  return database;
+}
+
+async function closeDatabase() {
+  if (!database) {
+    return;
+  }
+
+  await close(database);
+  database = undefined;
+}
+
+module.exports = {
+  initializeDatabase,
+  closeDatabase,
+  run: (sql, params) => initializeDatabase().then((db) => run(db, sql, params)),
+  get: (sql, params) => initializeDatabase().then((db) => get(db, sql, params)),
+  all: (sql, params) => initializeDatabase().then((db) => all(db, sql, params)),
+};
