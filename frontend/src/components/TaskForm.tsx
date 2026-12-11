@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import type { Task, TaskInput } from "../services/api";
 
 interface TaskFormProps {
+  idPrefix?: string;
   task?: Task;
   saving: boolean;
   onSubmit: (input: TaskInput) => Promise<void>;
@@ -9,6 +10,7 @@ interface TaskFormProps {
 }
 
 export default function TaskForm({
+  idPrefix = "task",
   task,
   saving,
   onSubmit,
@@ -39,26 +41,30 @@ export default function TaskForm({
   return (
     <form className="task-form card" onSubmit={handleSubmit} noValidate>
       <div className="field">
-        <label htmlFor="task-title">Título</label>
+        <label htmlFor={`${idPrefix}-title`}>Título</label>
         <input
-          id="task-title"
+          id={`${idPrefix}-title`}
           value={title}
           maxLength={100}
           aria-invalid={Boolean(error)}
-          aria-describedby={error ? "task-title-error" : undefined}
+          aria-describedby={
+            error ? `${idPrefix}-title-error` : undefined
+          }
           onChange={(event) => setTitle(event.target.value)}
         />
         {error && (
-          <span id="task-title-error" className="field-error">
+          <span id={`${idPrefix}-title-error`} className="field-error">
             {error}
           </span>
         )}
       </div>
 
       <div className="field">
-        <label htmlFor="task-description">Descrição (opcional)</label>
+        <label htmlFor={`${idPrefix}-description`}>
+          Descrição (opcional)
+        </label>
         <textarea
-          id="task-description"
+          id={`${idPrefix}-description`}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />

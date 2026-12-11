@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import * as api from "../services/api";
 import TaskForm from "../components/TaskForm";
 import TaskList from "../components/TaskList";
 import TaskFilters, {
+  filterToCompleted,
   type TaskFilter,
 } from "../components/TaskFilters";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -19,29 +20,40 @@ export default function Tasks() {
   const [notice, setNotice] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<api.Task | null>(null);
+  // Descarta respostas de filtros anteriores quando o usuário troca rápido.
+  const latestLoad = useRef(0);
+
+  function matchesFilter(task: api.Task, activeFilter = filter) {
+    const completed = filterToCompleted(activeFilter);
+    return completed === undefined || task.completed === completed;
+  }
 
   async function loadTasks(nextFilter = filter) {
     if (!token) {
       return;
     }
 
+    const loadId = ++latestLoad.current;
     setLoading(true);
     setError("");
 
     try {
-      const completed =
-        nextFilter === "all"
-          ? undefined
-          : nextFilter === "completed";
-      setTasks(await api.getTasks(token, completed));
+      const result = await api.getTasks(token, filterToCompleted(nextFilter));
+      if (loadId === latestLoad.current) {
+        setTasks(result);
+      }
     } catch (loadError) {
-      setError(
-        loadError instanceof api.ApiError
-          ? loadError.message
-          : "Não foi possível carregar as tarefas",
-      );
+      if (loadId === latestLoad.current) {
+        setError(
+          loadError instanceof api.ApiError
+            ? loadError.message
+            : "Não foi possível carregar as tarefas",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (loadId === latestLoad.current) {
+        setLoading(false);
+      }
     }
   }
 
@@ -62,7 +74,9 @@ export default function Tasks() {
         input,
         token,
       );
-      setTasks((current) => [created, ...current]);
+      if (matchesFilter(created)) {
+        setTasks((current) => [created, ...current]);
+      }
       setNotice("Tarefa criada");
     } catch (createError) {
       setError(
@@ -86,7 +100,9 @@ export default function Tasks() {
     try {
       const updated = await api.updateTask(editingTask.id, input, token);
       setTasks((current) =>
-        current.map((task) => (task.id === updated.id ? updated : task)),
+        current
+          .map((task) => (task.id === updated.id ? updated : task))
+          .filter((task) => matchesFilter(task)),
       );
       setEditingTask(null);
       setNotice("Tarefa atualizada");
@@ -114,7 +130,9 @@ export default function Tasks() {
         token,
       );
       setTasks((current) =>
-        current.map((item) => (item.id === task.id ? updated : item)),
+        current
+          .map((item) => (item.id === task.id ? updated : item))
+          .filter((item) => matchesFilter(item)),
       );
       setNotice(updated.completed ? "Tarefa concluída" : "Tarefa reaberta");
     } catch (updateError) {
@@ -154,10 +172,9 @@ export default function Tasks() {
 
   function changeFilter(nextFilter: TaskFilter) {
     setFilter(nextFilter);
+    setNotice("");
     void loadTasks(nextFilter);
   }
-
-  const visibleTasks = tasks;
 
   return (
     <main className="app-shell">
@@ -177,10 +194,15 @@ export default function Tasks() {
         {notice && <FeedbackAlert type="success" message={notice} />}
         {error && <FeedbackAlert type="error" message={error} />}
 
-        <TaskForm saving={saving} onSubmit={createTask} />
+        <TaskForm
+          idPrefix="create-task"
+          saving={saving}
+          onSubmit={createTask}
+        />
 
         {editingTask && (
           <TaskForm
+            idPrefix="edit-task"
             task={editingTask}
             saving={saving}
             onSubmit={editTask}
@@ -196,12 +218,12 @@ export default function Tasks() {
           </div>
         ) : (
           <TaskList
-            tasks={visibleTasks}
+            tasks={tasks}
             onToggle={(task) => void toggleTask(task)}
             onEdit={(task) => setEditingTask(task)}
             onDelete={(task) => setDeleteId(task.id)}
             onCreate={() =>
-              document.getElementById("task-title")?.focus()
+              document.getElementById("create-task-title")?.focus()
             }
           />
         )}
