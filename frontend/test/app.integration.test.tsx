@@ -10,6 +10,7 @@ vi.mock("../src/services/api", async () => {
     ...actual,
     register: vi.fn(),
     login: vi.fn(),
+    getTasks: vi.fn(),
   };
 });
 
@@ -29,6 +30,7 @@ describe("fluxo integrado de autenticação", () => {
       email: "maria@example.com",
     });
     vi.mocked(api.login).mockResolvedValue({ token: createToken() });
+    vi.mocked(api.getTasks).mockResolvedValue([]);
   });
 
   test("cadastro, logout e login pela interface", async () => {
@@ -41,7 +43,7 @@ describe("fluxo integrado de autenticação", () => {
     await user.type(screen.getByLabelText("Senha"), "senha123");
     await user.click(screen.getByRole("button", { name: "Criar conta" }));
 
-    expect(await screen.findByText("Área conectada")).toBeInTheDocument();
+    expect(await screen.findByText("Minhas tarefas")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Sair" }));
     expect(await screen.findByText("Entrar na sua conta")).toBeInTheDocument();
@@ -50,7 +52,7 @@ describe("fluxo integrado de autenticação", () => {
     await user.type(screen.getByLabelText("Senha"), "senha123");
     await user.click(screen.getByRole("button", { name: "Entrar" }));
 
-    expect(await screen.findByText("Área conectada")).toBeInTheDocument();
+    expect(await screen.findByText("Minhas tarefas")).toBeInTheDocument();
     expect(api.login).toHaveBeenCalledTimes(2);
   });
 });
