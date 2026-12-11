@@ -109,4 +109,26 @@ describe("POST /tasks", () => {
     expect(response.body).toHaveLength(1);
     expect(response.body[0].title).toBe("Tarefa A");
   });
+
+  test("consulta tarefa própria e retorna 404 para tarefa de outro usuário", async () => {
+    const created = await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "Tarefa A" });
+    const tokenB = jwt.sign(
+      { sub: "user-b", email: "b@example.com" },
+      process.env.JWT_SECRET,
+    );
+
+    const own = await request(app)
+      .get(`/tasks/${created.body.id}`)
+      .set("Authorization", `Bearer ${token}`);
+    const other = await request(app)
+      .get(`/tasks/${created.body.id}`)
+      .set("Authorization", `Bearer ${tokenB}`);
+
+    expect(own.status).toBe(200);
+    expect(other.status).toBe(404);
+    expect(other.body).toEqual({ error: "Tarefa não encontrada" });
+  });
 });

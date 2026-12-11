@@ -13,6 +13,22 @@ router.get("/", async (req, res, next) => {
   }
 });
 
+router.get("/:id", async (req, res, next) => {
+  try {
+    const task = await taskRepository.getTaskById(req.user.id, req.params.id);
+
+    if (!task) {
+      const error = new Error("Tarefa não encontrada");
+      error.status = 404;
+      throw error;
+    }
+
+    res.status(200).json(task);
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post("/", async (req, res, next) => {
   try {
     const input = taskService.validateCreate(req.body);
