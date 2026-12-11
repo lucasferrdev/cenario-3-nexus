@@ -218,3 +218,120 @@ describe("POST /tasks", () => {
     expect(response.headers["content-type"]).toMatch(/json/);
   });
 });
+
+describe("GET /tasks com filtro completed", () => {
+  let directory;
+  let tokenA;
+  let tokenB;
+
+  async function createTask(token, title, completed) {
+    const created = await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title });
+    if (completed) {
+      await request(app)
+        .put(`/tasks/${created.body.id}`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({ completed: true });
+    }
+    return created.body;
+  }
+
+  function list(token, query = "") {
+    return request(app)
+      .get(`/tasks${query}`)
+      .set("Authorization", `Bearer ${token}`);
+  }
+
+  function titles(response) {
+    return response.body.map((task) => task.title).sort();
+  }
+
+  beforeEach(async () => {
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-task-filter-"));
+    process.env.DATABASE_FILE = path.join(directory, "test.db");
+    process.env.JWT_SECRET = "test-secret";
+    await database.closeDatabase();
+    await database.initializeDatabase();
+    for (const id of ["user-a", "user-b"]) {
+      await database.run(
+        "INSERT INTO users (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+        [id, id, `${id}@example.com`, "hash", "2026-01-01"],
+      );
+    }
+    tokenA = jwt.sign({ sub: "user-a" }, process.env.JWT_SECRET);
+    tokenB = jwt.sign({ sub: "user-b" }, process.env.JWT_SECRET);
+
+    await createTask(tokenA, "A pendente", false);
+    await createTask(tokenA, "A concluída", true);
+    await createTask(tokenB, "B pendente", false);
+    await createTask(tokenB, "B concluída", true);
+  });
+
+  afterEach(async () => {
+    await database.closeDatabase();
+    fs.rmSync(directory, { recursive: true, force: true });
+    delete process.env.DATABASE_FILE;
+    delete process.env.JWT_SECRET;
+  });
+
+  test("sem filtro retorna todas as tarefas próprias", async () => {
+    const response = await list(tokenA);
+
+    expect(response.status).toBe(200);
+    expect(titles(response)).toEqual(["A concluída", "A pendente"]);
+  });
+
+  test("completed=true retorna somente as concluídas próprias", async () => {
+    const response = await list(tokenA, "?completed=true");
+
+    expect(response.status).toBe(200);
+    expect(titles(response)).toEqual(["A concluída"]);
+    expect(response.body.every((task) => task.completed)).toBe(true);
+  });
+
+  test("completed=false retorna somente as pendentes próprias", async () => {
+    const response = await list(tokenA, "?completed=false");
+
+    expect(response.status).toBe(200);
+    expect(titles(response)).toEqual(["A pendente"]);
+    expect(response.body.every((task) => !task.completed)).toBe(true);
+  });
+
+  test.each(["?completed=yes", "?completed=1", "?completed=", "?completed=TRUE", "?completed=true&completed=false"])(
+    "retorna 400 em JSON para valor inválido (%s)",
+    async (query) => {
+      const response = await list(tokenA, query);
+
+      expect(response.status).toBe(400);
+      expect(response.headers["content-type"]).toMatch(/json/);
+      expect(response.body).toEqual({
+        error: 'O filtro "completed" deve ser "true" ou "false"',
+      });
+    },
+  );
+
+  test("retorna 401 sem token", async () => {
+    const response = await request(app).get("/tasks?completed=true");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: expect.any(String) });
+  });
+
+  test("retorna 401 com token inválido", async () => {
+    const response = await list("token-invalido", "?completed=false");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: expect.any(String) });
+  });
+
+  test("isola os filtros por usuário", async () => {
+    const doneB = await list(tokenB, "?completed=true");
+    const pendingB = await list(tokenB, "?completed=false");
+
+    expect(titles(doneB)).toEqual(["B concluída"]);
+    expect(titles(pendingB)).toEqual(["B pendente"]);
+  });
+});
+
