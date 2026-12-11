@@ -363,3 +363,65 @@ Orienta a execução da skill `verify`.
 **Usuário:** Solicita a atualização deste arquivo com o chat anterior, informando que a skill `task` havia sido executada antes, e com a execução atual da skill `apply`.
 
 **Assistente:** Acrescenta a execução da skill `task`, a primeira execução da skill `apply` (reconstruída a partir do trecho enviado pelo usuário e do histórico de commits) e a segunda execução da skill `apply`.
+
+### Inicialização dos servidores para teste
+
+**Usuário:** Pede para iniciar o frontend e o backend para testar a aplicação.
+
+**Assistente:** Como não existe `.env` na raiz, cria um a partir do `.env.example`, com um `JWT_SECRET` aleatório. O arquivo está no `.gitignore`.
+
+**Assistente:** Inicia os dois servidores em segundo plano e confirma HTTP 200 em ambos:
+
+- backend com `npm start` em `http://localhost:3000`, usando o banco persistente `backend/data/cenario-3-nexus.db`;
+- frontend com o Vite em `http://localhost:5173/`.
+
+**Assistente:** Sugere testar a persistência após reiniciar o backend e o filtro na URL após recarregar a página.
+
+### Execução da skill Verify
+
+**Usuário:** Solicita a execução da skill `verify` do repositório (`.github/skills/verify/SKILL.md`).
+
+**Assistente:** Inventaria as cinco features, todas com 100% das tasks concluídas, e valida cada uma critério a critério contra o `spec.md`, o `design.md` e o `rules.md`.
+
+**Assistente:** Executa as verificações:
+
+- testes: backend 67/67 e frontend 21/21;
+- type-check sem erros e build de produção ok;
+- HTTP 200 no frontend e no entrypoint `/src/main.tsx`;
+- CORS correto, inclusive no preflight de `PUT` com `Authorization`;
+- casos de borda de cadastro, login, CRUD e filtros contra uma instância temporária da API, com banco próprio para não alterar o banco de testes do usuário. Todos passaram, e as senhas estão armazenadas com bcrypt.
+
+**Assistente:** Revisa a interface com `web-interface-guidelines.md` e o checklist da seção 11 do `ui-design-system.md` e registra os achados:
+
+- token expirado não encerra a sessão nem volta ao login (`rules.md` §5);
+- Concluir/Reabrir sem carregamento e sem bloqueio de duplo clique (`rules.md` §5);
+- diálogo de exclusão não modal;
+- foco não vai ao primeiro campo com erro;
+- campos de login e cadastro sem `name` e e-mail sem `spellCheck={false}`;
+- região de aviso montada junto com a mensagem e alerta de erro sem botão de fechar;
+- cabeçalho mostra o e-mail em vez do nome após o login;
+- responsividade não conferida visualmente, por falta de navegador na máquina.
+
+**Assistente:** Grava um `verify.md` em cada feature, com os seguintes resultados:
+
+- `persistencia-health-check`: ✅ aprovado;
+- `crud-tarefas`: ✅ aprovado, com uma observação sobre campos desconhecidos na criação;
+- `filtros-tarefas`: ✅ aprovado;
+- `cadastro-login-logout`: ⚠️ parcial;
+- `interface-web`: ⚠️ parcial.
+
+**Assistente:** Arquiva as três features aprovadas em `features/done/` com `nspec task archive --yes`. As duas parciais permanecem em `features/specs/`, com a lista do que precisa ser corrigido no `verify.md`.
+
+**Assistente:** Não altera código nem os `task.md`, conforme a skill. Mantém os servidores das portas 3000 e 5173 rodando para os testes do usuário e encerra apenas a instância temporária da verificação.
+
+**Assistente:** Orienta, como próximo passo, acrescentar as correções como tasks nas duas features parciais, executar a skill `apply` e depois a `verify` novamente.
+
+### Atualização deste histórico com os novos prompts
+
+**Usuário:** Envia mais detalhes da execução da skill `task` no chat anterior.
+
+**Assistente:** Atualiza a seção da skill `task` com a ordem dos checklists, a aprovação do usuário, a validação da Definição de pronto e a orientação de executar o `apply`.
+
+**Usuário:** Solicita a atualização deste arquivo com os prompts mais recentes.
+
+**Assistente:** Acrescenta a inicialização dos servidores, a execução da skill `verify` e esta atualização.
