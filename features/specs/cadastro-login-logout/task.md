@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Criar `frontend/src/pages/Login.tsx` com validação, carregamento, erro genérico, sucesso e link para cadastro.
 - [ ] Criar `frontend/src/pages/Register.tsx` com validação, carregamento, erro de duplicidade, sucesso e link para login.
 - [ ] Conectar `frontend/src/App.tsx` às rotas de login/cadastro/área conectada e proteger a área sem sessão.
 - [ ] Estilizar login, cadastro e área conectada com todos os estados, responsividade, foco, acessibilidade e contraste.
@@ -24,3 +23,4 @@
 - [x] Criar `frontend/src/styles/tokens.css`, `base.css` e `components.css` com a identidade `sheet-blue`, Instrument Sans, raio soft e estados visuais.
 - [x] Criar `frontend/src/services/api.ts` com `VITE_API_URL`, chamadas de cadastro/login, headers JSON e tratamento de erros `{error}`.
 - [x] Criar `frontend/src/auth/AuthContext.tsx` com token em memória, cadastro, login, logout e remoção ao sair.
+- [x] Criar `frontend/src/pages/Login.tsx` com validação, carregamento, erro genérico, sucesso e link para cadastro.
