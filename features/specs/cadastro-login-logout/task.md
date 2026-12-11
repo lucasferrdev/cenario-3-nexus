@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Implementar em `backend/src/middleware/auth.js` a validação de `Authorization: Bearer <token>` e testar token ausente/inválido.
 - [ ] Criar `frontend/index.html`, `frontend/src/main.tsx`, `frontend/src/App.tsx`, `vite.config.ts` e os scripts de build/test do frontend.
 - [ ] Criar `frontend/src/styles/tokens.css`, `base.css` e `components.css` com a identidade `sheet-blue`, Instrument Sans, raio soft e estados visuais.
 - [ ] Criar `frontend/src/services/api.ts` com `VITE_API_URL`, chamadas de cadastro/login, headers JSON e tratamento de erros `{error}`.
@@ -24,3 +23,4 @@
 - [x] Implementar em `backend/src/services/authService.js` validação de nome/e-mail/senha, hash forte e consulta de usuários.
 - [x] Implementar em `backend/src/routes/auth.js` o `POST /auth/register`, incluindo 201 sem senha, 400 e 409, com testes Supertest.
 - [x] Implementar em `backend/src/routes/auth.js` o `POST /auth/login`, incluindo token JWT, 200, 401 genérico e testes Supertest.
+- [x] Implementar em `backend/src/middleware/auth.js` a validação de `Authorization: Bearer <token>` e testar token ausente/inválido.
