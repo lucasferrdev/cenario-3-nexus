@@ -71,7 +71,27 @@ function validateUpdate(input = {}) {
   return changes;
 }
 
+function validateCompletedFilter(value) {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (value === "true") {
+    return true;
+  }
+
+  if (value === "false") {
+    return false;
+  }
+
+  throw createError(
+    400,
+    'O filtro "completed" deve ser "true" ou "false"',
+  );
+}
+
 module.exports = {
   validateCreate,
   validateUpdate,
+  validateCompletedFilter,
 };

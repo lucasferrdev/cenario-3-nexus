@@ -39,3 +39,26 @@ describe("taskService", () => {
     ).toThrow("verdadeiro ou falso");
   });
 });
+
+describe("validateCompletedFilter", () => {
+  test("retorna undefined quando o filtro não é informado", () => {
+    expect(taskService.validateCompletedFilter(undefined)).toBeUndefined();
+  });
+
+  test("converte true e false", () => {
+    expect(taskService.validateCompletedFilter("true")).toBe(true);
+    expect(taskService.validateCompletedFilter("false")).toBe(false);
+  });
+
+  test.each(["", "TRUE", "1", "0", "yes", ["true", "false"], { a: 1 }])(
+    "rejeita valor inválido %p com 400",
+    (value) => {
+      expect(() => taskService.validateCompletedFilter(value)).toThrow(
+        expect.objectContaining({
+          status: 400,
+          message: 'O filtro "completed" deve ser "true" ou "false"',
+        }),
+      );
+    },
+  );
+});
