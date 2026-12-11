@@ -199,4 +199,22 @@ describe("POST /tasks", () => {
       .set("Authorization", `Bearer ${tokenB}`);
     expect(other.status).toBe(404);
   });
+
+  test("mantém tarefa após fechar e reabrir o banco", async () => {
+    const created = await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "Persistente" });
+
+    await database.closeDatabase();
+    await database.initializeDatabase();
+
+    const response = await request(app)
+      .get(`/tasks/${created.body.id}`)
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.title).toBe("Persistente");
+    expect(response.headers["content-type"]).toMatch(/json/);
+  });
 });
