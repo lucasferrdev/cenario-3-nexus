@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Implementar em `backend/src/data/taskRepository.js` criação, listagem, consulta, atualização e exclusão filtradas por `user_id`.
 - [ ] Implementar em `backend/src/services/taskService.js` validação de título, descrição e atualização parcial, incluindo campos permitidos e atualização de `updatedAt`.
 - [ ] Implementar em `backend/src/routes/tasks.js` o `POST /tasks`, com tarefa iniciando `completed: false`, resposta 201, validação 400 e testes Supertest.
 - [ ] Implementar em `backend/src/routes/tasks.js` o `GET /tasks`, retornando somente tarefas do usuário autenticado, com testes de 200 e 401.
@@ -17,3 +16,4 @@
 ## Concluído
 
 - [x] Criar em `backend/src/data/database.js` a tabela `tasks`, os campos do modelo e índices por `user_id` e por `id + user_id`.
+- [x] Implementar em `backend/src/data/taskRepository.js` criação, listagem, consulta, atualização e exclusão filtradas por `user_id`.
