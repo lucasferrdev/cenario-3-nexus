@@ -50,6 +50,25 @@ router.put("/:id", async (req, res, next) => {
   }
 });
 
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const deleted = await taskRepository.deleteTask(
+      req.user.id,
+      req.params.id,
+    );
+
+    if (!deleted) {
+      const error = new Error("Tarefa não encontrada");
+      error.status = 404;
+      throw error;
+    }
+
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post("/", async (req, res, next) => {
   try {
     const input = taskService.validateCreate(req.body);

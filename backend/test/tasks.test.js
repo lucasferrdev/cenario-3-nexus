@@ -177,4 +177,26 @@ describe("POST /tasks", () => {
 
     expect(response.status).toBe(404);
   });
+
+  test("exclui tarefa própria com 204 e retorna 404 para outra", async () => {
+    const created = await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "Original" });
+    const response = await request(app)
+      .delete(`/tasks/${created.body.id}`)
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(204);
+    expect(response.text).toBe("");
+
+    const tokenB = jwt.sign(
+      { sub: "user-b", email: "b@example.com" },
+      process.env.JWT_SECRET,
+    );
+    const other = await request(app)
+      .delete(`/tasks/${created.body.id}`)
+      .set("Authorization", `Bearer ${tokenB}`);
+    expect(other.status).toBe(404);
+  });
 });
