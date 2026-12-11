@@ -1,0 +1,38 @@
+:root {
+  --c-bg: #ffffff;
+  --c-surface: #f4f4f4;
+  --c-ink: #111111;
+  --c-muted: #6b6b6b;
+  --c-line: rgb(17 17 17 / 0.12);
+  --c-accent: #1a4be0;
+  --c-accent-ink: #ffffff;
+  --c-success: #1f7a4d;
+  --c-danger: #b42318;
+  --c-warning: #b54708;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --t-h1: clamp(28px, 2vw + 20px, 40px);
+  --t-h2: clamp(22px, 1vw + 18px, 28px);
+  --t-h3: 18px;
+  --t-body: 16px;
+  --t-small: 14px;
+  --t-label: 13px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --shadow-1: 0 1px 2px rgb(17 17 17 / 0.06);
+  --shadow-2: 0 8px 24px rgb(17 17 17 / 0.10);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --control-h: 44px;
+  --focus-ring: 0 0 0 2px var(--c-bg), 0 0 0 4px var(--c-accent);
+}

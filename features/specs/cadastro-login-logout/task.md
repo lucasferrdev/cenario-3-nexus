@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Criar `frontend/src/styles/tokens.css`, `base.css` e `components.css` com a identidade `sheet-blue`, Instrument Sans, raio soft e estados visuais.
 - [ ] Criar `frontend/src/services/api.ts` com `VITE_API_URL`, chamadas de cadastro/login, headers JSON e tratamento de erros `{error}`.
 - [ ] Criar `frontend/src/auth/AuthContext.tsx` com token em memória, cadastro, login, logout e remoção ao sair.
 - [ ] Criar `frontend/src/pages/Login.tsx` com validação, carregamento, erro genérico, sucesso e link para cadastro.
@@ -24,3 +23,4 @@
 - [x] Implementar em `backend/src/routes/auth.js` o `POST /auth/login`, incluindo token JWT, 200, 401 genérico e testes Supertest.
 - [x] Implementar em `backend/src/middleware/auth.js` a validação de `Authorization: Bearer <token>` e testar token ausente/inválido.
 - [x] Criar `frontend/index.html`, `frontend/src/main.tsx`, `frontend/src/App.tsx`, `vite.config.ts` e os scripts de build/test do frontend.
+- [x] Criar `frontend/src/styles/tokens.css`, `base.css` e `components.css` com a identidade `sheet-blue`, Instrument Sans, raio soft e estados visuais.
