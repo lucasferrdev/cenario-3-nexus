@@ -7,6 +7,8 @@ interface TaskListProps {
   onEdit: (task: Task) => void;
   onDelete: (task: Task) => void;
   onCreate: () => void;
+  emptyMessage?: string;
+  emptyActionLabel?: string;
 }
 
 export default function TaskList({
@@ -15,13 +17,19 @@ export default function TaskList({
   onEdit,
   onDelete,
   onCreate,
+  emptyMessage = "Você ainda não tem tarefas.",
+  emptyActionLabel = "Criar primeira tarefa",
 }: TaskListProps) {
   if (tasks.length === 0) {
     return (
       <div className="empty-state">
-        <p>Você ainda não tem tarefas neste filtro.</p>
-        <button className="button button--primary" onClick={onCreate}>
-          Criar primeira tarefa
+        <p>{emptyMessage}</p>
+        <button
+          className="button button--primary"
+          onClick={onCreate}
+          type="button"
+        >
+          {emptyActionLabel}
         </button>
       </div>
     );

@@ -10,6 +10,21 @@ import TaskFilters, {
 import ConfirmDialog from "../components/ConfirmDialog";
 import FeedbackAlert from "../components/FeedbackAlert";
 
+const emptyStates: Record<TaskFilter, { message: string; action: string }> = {
+  all: {
+    message: "Você ainda não tem tarefas.",
+    action: "Criar primeira tarefa",
+  },
+  pending: {
+    message: "Nenhuma tarefa pendente. Tudo em dia!",
+    action: "Criar tarefa",
+  },
+  completed: {
+    message: "Nenhuma tarefa concluída ainda.",
+    action: "Criar tarefa",
+  },
+};
+
 export default function Tasks() {
   const { token, user, logout } = useAuth();
   const [tasks, setTasks] = useState<api.Task[]>([]);
@@ -17,6 +32,7 @@ export default function Tasks() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [editingTask, setEditingTask] = useState<api.Task | null>(null);
@@ -35,7 +51,7 @@ export default function Tasks() {
 
     const loadId = ++latestLoad.current;
     setLoading(true);
-    setError("");
+    setLoadError("");
 
     try {
       const result = await api.getTasks(token, filterToCompleted(nextFilter));
@@ -44,7 +60,8 @@ export default function Tasks() {
       }
     } catch (loadError) {
       if (loadId === latestLoad.current) {
-        setError(
+        setTasks([]);
+        setLoadError(
           loadError instanceof api.ApiError
             ? loadError.message
             : "Não foi possível carregar as tarefas",
@@ -213,12 +230,26 @@ export default function Tasks() {
         <TaskFilters value={filter} onChange={changeFilter} />
 
         {loading ? (
-          <div className="loading-state" role="status">
+          <div className="loading-state" role="status" aria-live="polite">
+            <span className="spinner" aria-hidden="true" />
             Carregando tarefas…
+          </div>
+        ) : loadError ? (
+          <div className="error-state" role="alert">
+            <p>{loadError}</p>
+            <button
+              className="button button--secondary"
+              onClick={() => void loadTasks()}
+              type="button"
+            >
+              Tentar novamente
+            </button>
           </div>
         ) : (
           <TaskList
             tasks={tasks}
+            emptyMessage={emptyStates[filter].message}
+            emptyActionLabel={emptyStates[filter].action}
             onToggle={(task) => void toggleTask(task)}
             onEdit={(task) => setEditingTask(task)}
             onDelete={(task) => setDeleteId(task.id)}
