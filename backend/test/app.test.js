@@ -21,4 +21,11 @@ describe("configuração da API", () => {
     );
     expect(response.headers["access-control-allow-credentials"]).toBe("true");
   });
+
+  test("protege as rotas de tarefas", async () => {
+    const response = await request(app).get("/tasks");
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({ error: "Autenticação necessária" });
+  });
 });
