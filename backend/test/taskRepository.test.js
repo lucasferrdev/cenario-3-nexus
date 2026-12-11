@@ -58,4 +58,35 @@ describe("taskRepository", () => {
     expect(updated.completed).toBe(true);
     expect(updated.updatedAt).not.toBe(task.updatedAt);
   });
+
+  test("filtra por completed junto com o usuário", async () => {
+    const pendingA = await repository.createTask("user-a", {
+      title: "Pendente A",
+      description: "",
+    });
+    const doneA = await repository.createTask("user-a", {
+      title: "Concluída A",
+      description: "",
+    });
+    await repository.updateTask("user-a", doneA.id, { completed: true });
+    const doneB = await repository.createTask("user-b", {
+      title: "Concluída B",
+      description: "",
+    });
+    await repository.updateTask("user-b", doneB.id, { completed: true });
+    await repository.createTask("user-b", {
+      title: "Pendente B",
+      description: "",
+    });
+
+    const all = await repository.listTasks("user-a");
+    const done = await repository.listTasks("user-a", true);
+    const pending = await repository.listTasks("user-a", false);
+
+    expect(all.map((task) => task.id).sort()).toEqual(
+      [pendingA.id, doneA.id].sort(),
+    );
+    expect(done.map((task) => task.id)).toEqual([doneA.id]);
+    expect(pending.map((task) => task.id)).toEqual([pendingA.id]);
+  });
 });

@@ -30,11 +30,12 @@ async function createTask(userId, input) {
   return getTaskById(userId, id);
 }
 
+// completed: undefined lista todas; true/false filtra junto com o user_id.
 async function listTasks(userId, completed) {
   const params = [userId];
   let sql = "SELECT * FROM tasks WHERE user_id = ?";
 
-  if (completed !== undefined) {
+  if (typeof completed === "boolean") {
     sql += " AND completed = ?";
     params.push(completed ? 1 : 0);
   }
