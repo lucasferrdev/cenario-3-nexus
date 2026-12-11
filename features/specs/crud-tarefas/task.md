@@ -2,8 +2,6 @@
 
 ## Pendente
 
-- [ ] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.
-
 ## Concluído
 
 - [x] Criar em `backend/src/data/database.js` a tabela `tasks`, os campos do modelo e índices por `user_id` e por `id + user_id`.
@@ -17,3 +15,4 @@
 - [x] Registrar em `backend/src/app.js` as rotas de tarefas e aplicar o middleware Bearer de `backend/src/middleware/auth.js`.
 - [x] Testar em `backend/test/tasks.test.js` o isolamento entre dois usuários em listar, consultar, atualizar e excluir.
 - [x] Testar em `backend/test/tasks.test.js` persistência da tarefa após reiniciar o backend e o formato JSON dos erros.
+- [x] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.

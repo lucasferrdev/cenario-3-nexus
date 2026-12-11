@@ -2,8 +2,6 @@
 
 ## Pendente
 
-- [ ] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.
-
 ## Concluído
 
 - [x] Implementar em `backend/src/services/taskService.js` a validação de `completed`, aceitando somente `true` ou `false` e rejeitando valores inválidos com 400.
@@ -16,3 +14,4 @@
 - [x] Resolver em `frontend/src/pages/Tasks.tsx` os estados de carregamento, erro, tentativa novamente e vazio específico do filtro.
 - [x] Testar em Vitest/Testing Library a seleção dos filtros, o query param enviado, o estado vazio e a exibição de erros.
 - [x] Testar em `frontend/test/app.integration.test.tsx` o fluxo pela interface: Todas → Pendentes → Concluídas, com dados correspondentes da API.
+- [x] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.

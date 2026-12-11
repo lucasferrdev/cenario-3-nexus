@@ -2,8 +2,6 @@
 
 ## Pendente
 
-- [ ] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.
-
 ## Concluído
 
 - [x] Completar `frontend/src/App.tsx` com rotas reais de login, cadastro e área de tarefas, proteção por sessão e navegação de logout.
@@ -24,3 +22,4 @@
 - [x] Testar componentes e estados com Vitest/Testing Library, incluindo validações, carregamento, vazio, erro, filtros e cancelamento.
 - [x] Testar em `frontend/test/app.integration.test.tsx` o fluxo completo pela interface: cadastro → tarefas → criar → listar → editar → concluir → filtrar → excluir → logout.
 - [x] Verificar uma requisição real do frontend ao backend sem erro de CORS e confirmar `VITE_API_URL` no `.env.example`.
+- [x] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.
