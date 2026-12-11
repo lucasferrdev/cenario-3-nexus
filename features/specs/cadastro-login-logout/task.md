@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Testar o fluxo integrado pela interface: cadastro → área conectada → logout → login → área conectada, com uma requisição real e CORS.
 - [ ] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.
 
 ## Concluído
@@ -24,3 +23,4 @@
 - [x] Estilizar login, cadastro e área conectada com todos os estados, responsividade, foco, acessibilidade e contraste.
 - [x] Integrar cadastro, login e logout ao backend real, mantendo o token em memória e exibindo mensagens da API.
 - [x] Testar os componentes e o contexto de autenticação com Vitest/Testing Library, incluindo validações, erros e logout.
+- [x] Testar o fluxo integrado pela interface: cadastro → área conectada → logout → login → área conectada, com uma requisição real e CORS.
