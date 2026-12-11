@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Testar em `backend/test/persistence.test.js` criação de usuário/tarefa, reinício do processo e recuperação dos dados pelo mesmo arquivo SQLite.
 - [ ] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.
 
 ## Concluído
@@ -15,3 +14,4 @@
 - [x] Documentar em `.env.example` `PORT`, `DATABASE_FILE` e `VITE_API_URL`.
 - [x] Testar em `backend/test/health.test.js` o contrato 200, JSON, conteúdo `status: "ok"` e ausência de autenticação.
 - [x] Testar em `backend/test/persistence.test.js` o início com `PORT` definida, o padrão 3000 e a rejeição de porta inválida.
+- [x] Testar em `backend/test/persistence.test.js` criação de usuário/tarefa, reinício do processo e recuperação dos dados pelo mesmo arquivo SQLite.

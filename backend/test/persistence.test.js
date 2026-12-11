@@ -156,3 +156,77 @@ describe("inicialização e porta", () => {
     },
   );
 });
+
+describe("persistência após reinício", () => {
+  let directory;
+  let running;
+
+  beforeEach(() => {
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-persist-"));
+  });
+
+  afterEach(async () => {
+    if (running) {
+      await stopProcess(running);
+      running = undefined;
+    }
+    fs.rmSync(directory, { recursive: true, force: true });
+  });
+
+  test("mantém usuário e tarefa no mesmo arquivo SQLite", async () => {
+    const databaseFile = path.join(directory, "dados", "app.db");
+    const port = await getFreePort();
+    const env = {
+      PORT: String(port),
+      DATABASE_FILE: databaseFile,
+      JWT_SECRET: "persistence-secret",
+    };
+    const credentials = { email: "maria@example.com", password: "senha123" };
+
+    running = startProcess(env);
+    await running.ready;
+    expect(fs.existsSync(databaseFile)).toBe(true);
+
+    const registered = await api(port, "POST", "/auth/register", {
+      body: { name: "Maria", ...credentials },
+    });
+    expect(registered.status).toBe(201);
+    const firstLogin = await api(port, "POST", "/auth/login", {
+      body: credentials,
+    });
+    const created = await api(port, "POST", "/tasks", {
+      token: firstLogin.body.token,
+      body: { title: "Comprar pão", description: "Integral" },
+    });
+    expect(created.status).toBe(201);
+
+    await stopProcess(running);
+    running = undefined;
+    expect(fs.existsSync(databaseFile)).toBe(true);
+
+    running = startProcess(env);
+    await running.ready;
+
+    const secondLogin = await api(port, "POST", "/auth/login", {
+      body: credentials,
+    });
+    expect(secondLogin.status).toBe(200);
+    const tasks = await api(port, "GET", "/tasks", {
+      token: secondLogin.body.token,
+    });
+    expect(tasks.status).toBe(200);
+    expect(tasks.body).toEqual([
+      expect.objectContaining({
+        id: created.body.id,
+        title: "Comprar pão",
+        description: "Integral",
+        completed: false,
+      }),
+    ]);
+
+    const duplicate = await api(port, "POST", "/auth/register", {
+      body: { name: "Maria", ...credentials },
+    });
+    expect(duplicate.status).toBe(409);
+  });
+});
