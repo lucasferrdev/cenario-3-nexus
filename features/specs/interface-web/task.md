@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Verificar uma requisição real do frontend ao backend sem erro de CORS e confirmar `VITE_API_URL` no `.env.example`.
 - [ ] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.
 
 ## Concluído
@@ -24,3 +23,4 @@
 - [x] Aplicar em todas as telas e componentes os tokens existentes, estilos responsivos, foco, contraste, estados desabilitados e acessibilidade.
 - [x] Testar componentes e estados com Vitest/Testing Library, incluindo validações, carregamento, vazio, erro, filtros e cancelamento.
 - [x] Testar em `frontend/test/app.integration.test.tsx` o fluxo completo pela interface: cadastro → tarefas → criar → listar → editar → concluir → filtrar → excluir → logout.
+- [x] Verificar uma requisição real do frontend ao backend sem erro de CORS e confirmar `VITE_API_URL` no `.env.example`.
