@@ -17,11 +17,11 @@ const emptyStates: Record<TaskFilter, { message: string; action: string }> = {
   },
   pending: {
     message: "Nenhuma tarefa pendente. Tudo em dia!",
-    action: "Criar tarefa",
+    action: "Nova tarefa",
   },
   completed: {
     message: "Nenhuma tarefa concluída ainda.",
-    action: "Criar tarefa",
+    action: "Nova tarefa",
   },
 };
 

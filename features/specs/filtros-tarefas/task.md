@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Testar em Vitest/Testing Library a seleção dos filtros, o query param enviado, o estado vazio e a exibição de erros.
 - [ ] Testar em `frontend/test/app.integration.test.tsx` o fluxo pela interface: Todas → Pendentes → Concluídas, com dados correspondentes da API.
 - [ ] Verificar a Definição de pronto do `rules.md`: testes, type-check, build, servidores, HTTP 200, entrypoint, CORS e revisão de UI.
 
@@ -16,3 +15,4 @@
 - [x] Alterar `frontend/src/services/api.ts` para montar `GET /tasks?completed=true|false` e omitir o query param em Todas.
 - [x] Conectar `frontend/src/pages/Tasks.tsx` ao estado do filtro e recarregar a lista pela API quando a opção mudar.
 - [x] Resolver em `frontend/src/pages/Tasks.tsx` os estados de carregamento, erro, tentativa novamente e vazio específico do filtro.
+- [x] Testar em Vitest/Testing Library a seleção dos filtros, o query param enviado, o estado vazio e a exibição de erros.
