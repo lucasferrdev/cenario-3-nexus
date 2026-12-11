@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Configurar em `backend/src/server.js` a leitura de `PORT`, usando 3000 como padrão e retornando erro claro para porta inválida.
 - [ ] Configurar em `backend/src/data/database.js` o caminho SQLite por `DATABASE_FILE`, com valor padrão persistente e criação automática das tabelas sem apagar dados.
 - [ ] Implementar em `backend/src/routes/health.js` o `GET /health`, sem autenticação, respondendo 200 com `{"status":"ok"}`.
 - [ ] Registrar em `backend/src/app.js` a rota de saúde e garantir que respostas JSON e erros `{error}` sejam consistentes.
@@ -15,3 +14,4 @@
 ## Concluído
 
 - [x] Criar em `package.json` o script `start` que inicia o backend pelo comando `npm start` na raiz.
+- [x] Configurar em `backend/src/server.js` a leitura de `PORT`, usando 3000 como padrão e retornando erro claro para porta inválida.
