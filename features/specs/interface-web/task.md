@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Completar `frontend/src/auth/AuthContext.tsx` para manter o token em memória, executar cadastro/login/logout e disponibilizar o usuário conectado.
 - [ ] Integrar `frontend/src/pages/Login.tsx` ao backend com validação, carregamento, erro genérico e link para cadastro.
 - [ ] Integrar `frontend/src/pages/Register.tsx` ao backend com validação, carregamento, e-mail duplicado e entrada automática.
 - [ ] Criar `frontend/src/pages/Tasks.tsx` com cabeçalho, usuário, botão Sair, estados carregando/vazio/erro/sucesso e fluxo de tarefas.
@@ -24,3 +23,4 @@
 
 - [x] Completar `frontend/src/App.tsx` com rotas reais de login, cadastro e área de tarefas, proteção por sessão e navegação de logout.
 - [x] Completar `frontend/src/services/api.ts` com métodos de cadastro, login, criação, listagem, consulta, edição, conclusão, exclusão e filtros, usando `VITE_API_URL` e Bearer.
+- [x] Completar `frontend/src/auth/AuthContext.tsx` para manter o token em memória, executar cadastro/login/logout e disponibilizar o usuário conectado.
