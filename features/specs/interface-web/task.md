@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Criar `frontend/src/components/ConfirmDialog.tsx` para excluir tarefa, com foco inicial em Cancelar, Esc e cancelamento sem alteração.
 - [ ] Criar `frontend/src/components/FeedbackAlert.tsx` e conectar mensagens de sucesso/erro da API aos fluxos da interface.
 - [ ] Integrar em `frontend/src/pages/Tasks.tsx` criação e listagem da API, atualizando a lista somente após sucesso.
 - [ ] Integrar edição e conclusão/reabertura da tarefa ao `PUT /tasks/:id`, mantendo o estado visual após resposta válida.
@@ -24,3 +23,4 @@
 - [x] Criar `frontend/src/components/TaskForm.tsx` para criar e editar tarefas, com validação de título, descrição, carregamento e mensagens de erro.
 - [x] Criar `frontend/src/components/TaskList.tsx` e `TaskItem.tsx` para listar tarefas, editar, concluir/reabrir e mostrar tarefa concluída.
 - [x] Criar `frontend/src/components/TaskFilters.tsx` com Todas, Pendentes e Concluídas e integrar o filtro à consulta da API.
+- [x] Criar `frontend/src/components/ConfirmDialog.tsx` para excluir tarefa, com foco inicial em Cancelar, Esc e cancelamento sem alteração.

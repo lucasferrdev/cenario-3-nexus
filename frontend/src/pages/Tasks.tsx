@@ -6,6 +6,7 @@ import TaskList from "../components/TaskList";
 import TaskFilters, {
   type TaskFilter,
 } from "../components/TaskFilters";
+import ConfirmDialog from "../components/ConfirmDialog";
 
 export default function Tasks() {
   const { token, user, logout } = useAuth();
@@ -178,26 +179,14 @@ export default function Tasks() {
         )}
 
         {deleteId && (
-          <dialog open className="confirm-dialog">
-            <h2>Excluir tarefa?</h2>
-            <p>Essa ação não pode ser desfeita.</p>
-            <div>
-              <button
-                className="button button--secondary"
-                onClick={() => setDeleteId(null)}
-                autoFocus
-              >
-                Cancelar
-              </button>
-              <button
-                className="button button--danger"
-                onClick={() => void deleteTask()}
-                disabled={saving}
-              >
-                Excluir
-              </button>
-            </div>
-          </dialog>
+          <ConfirmDialog
+            title={
+              tasks.find((task) => task.id === deleteId)?.title || "tarefa"
+            }
+            loading={saving}
+            onCancel={() => setDeleteId(null)}
+            onConfirm={() => void deleteTask()}
+          />
         )}
       </section>
     </main>
