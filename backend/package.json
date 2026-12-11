@@ -18,5 +18,8 @@
   "devDependencies": {
     "jest": "^29.7.0",
     "supertest": "^7.1.1"
+  },
+  "allowScripts": {
+    "sqlite3@5.1.7": true
   }
 }
