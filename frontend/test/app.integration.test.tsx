@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import App from "../src/App";
@@ -149,5 +149,82 @@ describe("fluxo integrado pela interface", () => {
 
     await user.click(screen.getByRole("button", { name: "Todas" }));
     await waitFor(() => expect(taskTitles()).toHaveLength(3));
+  });
+
+  test("cadastro → criar → listar → editar → concluir → filtrar → excluir → logout", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await registerThroughInterface(user);
+    expect(
+      await screen.findByText("Você ainda não tem tarefas."),
+    ).toBeInTheDocument();
+
+    // Criar e listar
+    await user.type(screen.getByLabelText("Título"), "Comprar pão");
+    await user.type(
+      screen.getByLabelText("Descrição (opcional)"),
+      "Na padaria da esquina",
+    );
+    await user.click(screen.getByRole("button", { name: "Criar tarefa" }));
+    expect(await screen.findByText("Tarefa criada")).toBeInTheDocument();
+    expect(taskTitles()).toEqual(["Comprar pão"]);
+    expect(screen.getByText("Na padaria da esquina")).toBeInTheDocument();
+    expect(api.createTask).toHaveBeenCalledWith(
+      { title: "Comprar pão", description: "Na padaria da esquina" },
+      expect.any(String),
+    );
+
+    // Editar
+    await user.click(screen.getByRole("button", { name: "Editar" }));
+    const saveButton = await screen.findByRole("button", {
+      name: "Salvar alterações",
+    });
+    const editForm = saveButton.closest("form") as HTMLFormElement;
+    const editTitle = within(editForm).getByLabelText("Título");
+    expect(editTitle).toHaveValue("Comprar pão");
+    await user.clear(editTitle);
+    await user.type(editTitle, "Comprar leite");
+    await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+    expect(await screen.findByText("Tarefa atualizada")).toBeInTheDocument();
+    expect(taskTitles()).toEqual(["Comprar leite"]);
+
+    // Concluir
+    await user.click(screen.getByRole("button", { name: "Concluir" }));
+    expect(await screen.findByText("Tarefa concluída")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reabrir" })).toBeInTheDocument();
+
+    // Filtrar
+    await user.click(screen.getByRole("button", { name: "Pendentes" }));
+    expect(
+      await screen.findByText("Nenhuma tarefa pendente. Tudo em dia!"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Concluídas" }));
+    await waitFor(() => expect(taskTitles()).toEqual(["Comprar leite"]));
+
+    // Excluir: cancelar mantém a tarefa, confirmar remove
+    await user.click(screen.getByRole("button", { name: "Excluir" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "Cancelar" })).toHaveFocus();
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(api.deleteTask).not.toHaveBeenCalled();
+    expect(taskTitles()).toEqual(["Comprar leite"]);
+
+    await user.click(screen.getByRole("button", { name: "Excluir" }));
+    await user.click(
+      within(screen.getByRole("dialog")).getByRole("button", { name: "Excluir" }),
+    );
+    expect(await screen.findByText("Tarefa excluída")).toBeInTheDocument();
+    expect(api.deleteTask).toHaveBeenCalledWith("task-1", expect.any(String));
+    expect(taskTitles()).toEqual([]);
+    expect(
+      screen.getByText("Nenhuma tarefa concluída ainda."),
+    ).toBeInTheDocument();
+
+    // Logout
+    await user.click(screen.getByRole("button", { name: "Sair" }));
+    expect(await screen.findByText("Entrar na sua conta")).toBeInTheDocument();
+    expect(screen.queryByText("Minhas tarefas")).not.toBeInTheDocument();
   });
 });
