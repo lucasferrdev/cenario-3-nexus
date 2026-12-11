@@ -16,7 +16,18 @@ export default function ConfirmDialog({
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    // Devolve o foco ao botão que abriu o diálogo quando ele fecha.
+    const opener =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     cancelRef.current?.focus();
+
+    return () => {
+      if (opener?.isConnected) {
+        opener.focus();
+      }
+    };
   }, []);
 
   return (
@@ -37,6 +48,7 @@ export default function ConfirmDialog({
           ref={cancelRef}
           className="button button--secondary"
           onClick={onCancel}
+          type="button"
         >
           Cancelar
         </button>
@@ -44,6 +56,7 @@ export default function ConfirmDialog({
           className="button button--danger"
           onClick={onConfirm}
           disabled={loading}
+          type="button"
         >
           {loading ? "Excluindo…" : "Excluir"}
         </button>

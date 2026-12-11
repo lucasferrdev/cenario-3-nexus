@@ -10,6 +10,34 @@ import TaskFilters, {
 import ConfirmDialog from "../components/ConfirmDialog";
 import FeedbackAlert from "../components/FeedbackAlert";
 
+const NOTICE_TIMEOUT_MS = 5000;
+
+// O filtro fica na URL (?filtro=pendentes|concluidas) para recarregar e compartilhar.
+const filterParam: Record<TaskFilter, string | null> = {
+  all: null,
+  pending: "pendentes",
+  completed: "concluidas",
+};
+
+function readFilterFromUrl(): TaskFilter {
+  const value = new URLSearchParams(window.location.search).get("filtro");
+  const match = (Object.keys(filterParam) as TaskFilter[]).find(
+    (key) => filterParam[key] === value,
+  );
+  return match || "all";
+}
+
+function writeFilterToUrl(filter: TaskFilter) {
+  const url = new URL(window.location.href);
+  const value = filterParam[filter];
+  if (value) {
+    url.searchParams.set("filtro", value);
+  } else {
+    url.searchParams.delete("filtro");
+  }
+  window.history.replaceState(window.history.state, "", url);
+}
+
 const emptyStates: Record<TaskFilter, { message: string; action: string }> = {
   all: {
     message: "Você ainda não tem tarefas.",
@@ -28,7 +56,7 @@ const emptyStates: Record<TaskFilter, { message: string; action: string }> = {
 export default function Tasks() {
   const { token, user, logout } = useAuth();
   const [tasks, setTasks] = useState<api.Task[]>([]);
-  const [filter, setFilter] = useState<TaskFilter>("all");
+  const [filter, setFilter] = useState<TaskFilter>(readFilterFromUrl);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -77,6 +105,14 @@ export default function Tasks() {
   useEffect(() => {
     void loadTasks();
   }, [token]);
+
+  useEffect(() => {
+    if (!notice) {
+      return;
+    }
+    const timer = window.setTimeout(() => setNotice(""), NOTICE_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   async function createTask(input: api.TaskInput) {
     if (!token) {
@@ -193,6 +229,7 @@ export default function Tasks() {
 
   function changeFilter(nextFilter: TaskFilter) {
     setFilter(nextFilter);
+    writeFilterToUrl(nextFilter);
     setNotice("");
     void loadTasks(nextFilter);
   }
@@ -202,8 +239,12 @@ export default function Tasks() {
       <header className="app-header">
         <strong>cenario-3-nexus</strong>
         <div>
-          <span>{user?.name || user?.email}</span>
-          <button className="button button--secondary" onClick={logout}>
+          <span className="app-header__user">{user?.name || user?.email}</span>
+          <button
+            className="button button--secondary"
+            onClick={logout}
+            type="button"
+          >
             Sair
           </button>
         </div>

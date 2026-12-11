@@ -176,7 +176,9 @@ describe("fluxo integrado pela interface", () => {
     );
 
     // Editar
-    await user.click(screen.getByRole("button", { name: "Editar" }));
+    await user.click(
+      screen.getByRole("button", { name: "Editar tarefa Comprar pão" }),
+    );
     const saveButton = await screen.findByRole("button", {
       name: "Salvar alterações",
     });
@@ -190,9 +192,13 @@ describe("fluxo integrado pela interface", () => {
     expect(taskTitles()).toEqual(["Comprar leite"]);
 
     // Concluir
-    await user.click(screen.getByRole("button", { name: "Concluir" }));
+    await user.click(
+      screen.getByRole("button", { name: "Concluir tarefa Comprar leite" }),
+    );
     expect(await screen.findByText("Tarefa concluída")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Reabrir" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Reabrir tarefa Comprar leite" }),
+    ).toBeInTheDocument();
 
     // Filtrar
     await user.click(screen.getByRole("button", { name: "Pendentes" }));
@@ -201,17 +207,22 @@ describe("fluxo integrado pela interface", () => {
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Concluídas" }));
     await waitFor(() => expect(taskTitles()).toEqual(["Comprar leite"]));
+    expect(window.location.search).toBe("?filtro=concluidas");
 
-    // Excluir: cancelar mantém a tarefa, confirmar remove
-    await user.click(screen.getByRole("button", { name: "Excluir" }));
+    // Excluir: cancelar mantém a tarefa e devolve o foco, confirmar remove
+    const deleteButton = screen.getByRole("button", {
+      name: "Excluir tarefa Comprar leite",
+    });
+    await user.click(deleteButton);
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Cancelar" })).toHaveFocus();
     await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(deleteButton).toHaveFocus();
     expect(api.deleteTask).not.toHaveBeenCalled();
     expect(taskTitles()).toEqual(["Comprar leite"]);
 
-    await user.click(screen.getByRole("button", { name: "Excluir" }));
+    await user.click(deleteButton);
     await user.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Excluir" }),
     );

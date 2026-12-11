@@ -15,7 +15,7 @@ export default function TaskItem({
 }: TaskItemProps) {
   return (
     <article className="task-card card">
-      <div>
+      <div className="task-card__body">
         <h2 className={task.completed ? "task-completed" : ""}>
           {task.title}
         </h2>
@@ -25,18 +25,24 @@ export default function TaskItem({
         <button
           className="button button--secondary"
           onClick={() => onToggle(task)}
+          type="button"
+          aria-label={`${task.completed ? "Reabrir" : "Concluir"} tarefa ${task.title}`}
         >
           {task.completed ? "Reabrir" : "Concluir"}
         </button>
         <button
           className="button button--secondary"
           onClick={() => onEdit(task)}
+          type="button"
+          aria-label={`Editar tarefa ${task.title}`}
         >
           Editar
         </button>
         <button
           className="button button--danger"
           onClick={() => onDelete(task)}
+          type="button"
+          aria-label={`Excluir tarefa ${task.title}`}
         >
           Excluir
         </button>

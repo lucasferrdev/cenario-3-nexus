@@ -49,6 +49,8 @@ export default function TaskForm({
         <label htmlFor={`${idPrefix}-title`}>Título</label>
         <input
           id={`${idPrefix}-title`}
+          name="title"
+          autoComplete="off"
           value={title}
           maxLength={100}
           aria-invalid={Boolean(error)}
@@ -70,6 +72,8 @@ export default function TaskForm({
         </label>
         <textarea
           id={`${idPrefix}-description`}
+          name="description"
+          autoComplete="off"
           value={description}
           onChange={(event) => setDescription(event.target.value)}
         />

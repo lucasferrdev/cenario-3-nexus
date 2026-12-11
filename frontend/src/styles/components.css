@@ -12,6 +12,43 @@
     transform var(--dur-fast) var(--ease);
 }
 
+.button {
+  touch-action: manipulation;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button--primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--c-accent) 88%, #000000);
+  }
+
+  .button--secondary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--c-surface) 90%, #000000);
+  }
+
+  .button--danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--c-danger) 88%, #000000);
+  }
+
+  .link-button:hover {
+    color: color-mix(in srgb, var(--c-accent) 85%, #000000);
+  }
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: background-color var(--dur-fast) var(--ease),
+      border-color var(--dur-fast) var(--ease);
+  }
+
+  .button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
 .button--primary {
   background: var(--c-accent);
   color: var(--c-accent-ink);
@@ -194,6 +231,18 @@
   display: flex;
   align-items: center;
   gap: var(--s-3);
+  min-width: 0;
+}
+
+.app-header__user {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-content h1 {
+  text-wrap: balance;
 }
 
 .app-content {
@@ -235,14 +284,46 @@
   gap: var(--s-5);
 }
 
+.task-card__body {
+  min-width: 0;
+  flex: 1;
+}
+
 .task-card h2 {
   margin: 0;
   font-size: var(--t-h3);
+  overflow-wrap: anywhere;
 }
 
 .task-card p {
   margin: var(--s-2) 0 0;
   color: var(--c-muted);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+@media (max-width: 640px) {
+  .app-content {
+    width: min(calc(100% - 32px), 960px);
+    margin: var(--s-5) auto;
+  }
+
+  .app-header {
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .task-card {
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+
+  .task-actions {
+    justify-content: flex-start;
+  }
+
+  .filters .button {
+    flex: 1 1 auto;
+  }
 }
 
 .task-completed {

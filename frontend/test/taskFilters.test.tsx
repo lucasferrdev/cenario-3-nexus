@@ -213,3 +213,23 @@ describe("Tasks com filtros", () => {
     );
   });
 });
+
+describe("Tasks com filtro na URL", () => {
+  test("abre no filtro indicado pela URL e atualiza ao trocar", async () => {
+    window.history.replaceState(null, "", "/?filtro=pendentes");
+    mockTasksByFilter();
+    const user = userEvent.setup();
+    render(<Tasks />);
+
+    expect(await screen.findByText("Comprar pão")).toBeInTheDocument();
+    expect(api.getTasks).toHaveBeenLastCalledWith("token-1", false);
+    expect(screen.getByRole("button", { name: "Pendentes" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Todas" }));
+    expect(window.location.search).toBe("");
+  });
+});
+
