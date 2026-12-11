@@ -3,13 +3,14 @@ import { useAuth } from "../auth/AuthContext";
 import * as api from "../services/api";
 import TaskForm from "../components/TaskForm";
 import TaskList from "../components/TaskList";
-
-type Filter = "all" | "pending" | "completed";
+import TaskFilters, {
+  type TaskFilter,
+} from "../components/TaskFilters";
 
 export default function Tasks() {
   const { token, user, logout } = useAuth();
   const [tasks, setTasks] = useState<api.Task[]>([]);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [filter, setFilter] = useState<TaskFilter>("all");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -123,7 +124,7 @@ export default function Tasks() {
     }
   }
 
-  function changeFilter(nextFilter: Filter) {
+  function changeFilter(nextFilter: TaskFilter) {
     setFilter(nextFilter);
     void loadTasks(nextFilter);
   }
@@ -158,22 +159,7 @@ export default function Tasks() {
 
         <TaskForm saving={saving} onSubmit={createTask} />
 
-        <div className="filters" aria-label="Filtros de tarefas">
-          {(["all", "pending", "completed"] as const).map((option) => (
-            <button
-              key={option}
-              className={`button ${filter === option ? "button--primary" : "button--secondary"}`}
-              onClick={() => changeFilter(option)}
-              type="button"
-            >
-              {option === "all"
-                ? "Todas"
-                : option === "pending"
-                  ? "Pendentes"
-                  : "Concluídas"}
-            </button>
-          ))}
-        </div>
+        <TaskFilters value={filter} onChange={changeFilter} />
 
         {loading ? (
           <div className="loading-state" role="status">
