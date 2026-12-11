@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import * as api from "../services/api";
+import TaskForm from "../components/TaskForm";
 
 type Filter = "all" | "pending" | "completed";
 
@@ -8,8 +9,6 @@ export default function Tasks() {
   const { token, user, logout } = useAuth();
   const [tasks, setTasks] = useState<api.Task[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -45,10 +44,8 @@ export default function Tasks() {
     void loadTasks();
   }, [token]);
 
-  async function createTask(event: FormEvent) {
-    event.preventDefault();
-    if (!token || !title.trim()) {
-      setError("Informe um título para a tarefa");
+  async function createTask(input: api.TaskInput) {
+    if (!token) {
       return;
     }
 
@@ -57,12 +54,10 @@ export default function Tasks() {
 
     try {
       const created = await api.createTask(
-        { title: title.trim(), description },
+        input,
         token,
       );
       setTasks((current) => [created, ...current]);
-      setTitle("");
-      setDescription("");
       setNotice("Tarefa criada");
     } catch (createError) {
       setError(
@@ -159,28 +154,7 @@ export default function Tasks() {
           </div>
         )}
 
-        <form className="task-form card" onSubmit={createTask}>
-          <div className="field">
-            <label htmlFor="task-title">Título</label>
-            <input
-              id="task-title"
-              value={title}
-              maxLength={100}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="task-description">Descrição (opcional)</label>
-            <textarea
-              id="task-description"
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          </div>
-          <button className="button button--primary" disabled={saving}>
-            {saving ? "Salvando…" : "Criar tarefa"}
-          </button>
-        </form>
+        <TaskForm saving={saving} onSubmit={createTask} />
 
         <div className="filters" aria-label="Filtros de tarefas">
           {(["all", "pending", "completed"] as const).map((option) => (

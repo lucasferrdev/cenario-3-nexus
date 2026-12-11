@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Criar `frontend/src/components/TaskForm.tsx` para criar e editar tarefas, com validação de título, descrição, carregamento e mensagens de erro.
 - [ ] Criar `frontend/src/components/TaskList.tsx` e `TaskItem.tsx` para listar tarefas, editar, concluir/reabrir e mostrar tarefa concluída.
 - [ ] Criar `frontend/src/components/TaskFilters.tsx` com Todas, Pendentes e Concluídas e integrar o filtro à consulta da API.
 - [ ] Criar `frontend/src/components/ConfirmDialog.tsx` para excluir tarefa, com foco inicial em Cancelar, Esc e cancelamento sem alteração.
@@ -24,3 +23,4 @@
 - [x] Integrar `frontend/src/pages/Login.tsx` ao backend com validação, carregamento, erro genérico e link para cadastro.
 - [x] Integrar `frontend/src/pages/Register.tsx` ao backend com validação, carregamento, e-mail duplicado e entrada automática.
 - [x] Criar `frontend/src/pages/Tasks.tsx` com cabeçalho, usuário, botão Sair, estados carregando/vazio/erro/sucesso e fluxo de tarefas.
+- [x] Criar `frontend/src/components/TaskForm.tsx` para criar e editar tarefas, com validação de título, descrição, carregamento e mensagens de erro.

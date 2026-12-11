@@ -1,0 +1,87 @@
+import { useEffect, useState, type FormEvent } from "react";
+import type { Task, TaskInput } from "../services/api";
+
+interface TaskFormProps {
+  task?: Task;
+  saving: boolean;
+  onSubmit: (input: TaskInput) => Promise<void>;
+  onCancel?: () => void;
+}
+
+export default function TaskForm({
+  task,
+  saving,
+  onSubmit,
+  onCancel,
+}: TaskFormProps) {
+  const [title, setTitle] = useState(task?.title || "");
+  const [description, setDescription] = useState(task?.description || "");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setTitle(task?.title || "");
+    setDescription(task?.description || "");
+  }, [task]);
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    const trimmedTitle = title.trim();
+
+    if (!trimmedTitle || trimmedTitle.length > 100) {
+      setError("O título deve ter entre 1 e 100 caracteres");
+      return;
+    }
+
+    setError("");
+    await onSubmit({ title: trimmedTitle, description });
+  }
+
+  return (
+    <form className="task-form card" onSubmit={handleSubmit} noValidate>
+      <div className="field">
+        <label htmlFor="task-title">Título</label>
+        <input
+          id="task-title"
+          value={title}
+          maxLength={100}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "task-title-error" : undefined}
+          onChange={(event) => setTitle(event.target.value)}
+        />
+        {error && (
+          <span id="task-title-error" className="field-error">
+            {error}
+          </span>
+        )}
+      </div>
+
+      <div className="field">
+        <label htmlFor="task-description">Descrição (opcional)</label>
+        <textarea
+          id="task-description"
+          value={description}
+          onChange={(event) => setDescription(event.target.value)}
+        />
+      </div>
+
+      <div className="form-actions">
+        {onCancel && (
+          <button
+            className="button button--secondary"
+            type="button"
+            onClick={onCancel}
+          >
+            Cancelar
+          </button>
+        )}
+        <button className="button button--primary" disabled={saving}>
+          {saving
+            ? "Salvando…"
+            : task
+              ? "Salvar alterações"
+              : "Criar tarefa"}
+        </button>
+      </div>
+    </form>
+  );
+}
