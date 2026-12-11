@@ -94,6 +94,29 @@ async function initializeDatabase() {
     )`,
   );
 
+  await run(
+    database,
+    `CREATE TABLE IF NOT EXISTS tasks (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL DEFAULT '',
+      completed INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    )`,
+  );
+
+  await run(
+    database,
+    "CREATE INDEX IF NOT EXISTS idx_tasks_user_id ON tasks(user_id)",
+  );
+  await run(
+    database,
+    "CREATE INDEX IF NOT EXISTS idx_tasks_id_user_id ON tasks(id, user_id)",
+  );
+
   return database;
 }
 

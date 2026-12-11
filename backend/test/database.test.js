@@ -40,4 +40,22 @@ describe("database", () => {
     ]);
     expect(row.name).toBe("Maria");
   });
+
+  test("cria a tabela tasks com índices por usuário", async () => {
+    await database.initializeDatabase();
+    const table = await database.get(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'tasks'",
+    );
+    const indexes = await database.all(
+      "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'tasks'",
+    );
+
+    expect(table.name).toBe("tasks");
+    expect(indexes.map((index) => index.name)).toEqual(
+      expect.arrayContaining([
+        "idx_tasks_user_id",
+        "idx_tasks_id_user_id",
+      ]),
+    );
+  });
 });
