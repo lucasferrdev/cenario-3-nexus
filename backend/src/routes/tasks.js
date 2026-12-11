@@ -6,7 +6,8 @@ const router = express.Router();
 
 router.get("/", async (req, res, next) => {
   try {
-    const tasks = await taskRepository.listTasks(req.user.id);
+    const completed = taskService.validateCompletedFilter(req.query.completed);
+    const tasks = await taskRepository.listTasks(req.user.id, completed);
     res.status(200).json(tasks);
   } catch (error) {
     next(error);
