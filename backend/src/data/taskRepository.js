@@ -53,6 +53,11 @@ async function getTaskById(userId, id) {
 }
 
 async function updateTask(userId, id, changes) {
+  const existing = await getTaskById(userId, id);
+  if (!existing) {
+    return undefined;
+  }
+
   const fields = [];
   const params = [];
 
@@ -70,7 +75,11 @@ async function updateTask(userId, id, changes) {
   }
 
   fields.push("updated_at = ?");
-  params.push(new Date().toISOString());
+  const nextTimestamp = Math.max(
+    Date.now(),
+    Date.parse(existing.updatedAt) + 1,
+  );
+  params.push(new Date(nextTimestamp).toISOString());
   params.push(id, userId);
 
   const result = await database.run(

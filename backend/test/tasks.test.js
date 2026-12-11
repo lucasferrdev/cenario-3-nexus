@@ -1,0 +1,85 @@
+const fs = require("fs");
+const path = require("path");
+const os = require("os");
+const express = require("express");
+const jwt = require("jsonwebtoken");
+const request = require("supertest");
+const database = require("../src/data/database");
+const authenticateToken = require("../src/middleware/auth");
+const taskRouter = require("../src/routes/tasks");
+
+const app = express();
+app.use(express.json());
+app.use("/tasks", authenticateToken, taskRouter);
+app.use((error, req, res, next) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+  res.status(error.status || 500).json({ error: error.message });
+});
+
+describe("POST /tasks", () => {
+  let directory;
+  let token;
+
+  beforeEach(async () => {
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-task-route-"));
+    process.env.DATABASE_FILE = path.join(directory, "test.db");
+    process.env.JWT_SECRET = "test-secret";
+    await database.closeDatabase();
+    await database.initializeDatabase();
+    await database.run(
+      "INSERT INTO users (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+      ["user-a", "A", "a@example.com", "hash", "2026-01-01"],
+    );
+    token = jwt.sign(
+      { sub: "user-a", email: "a@example.com" },
+      process.env.JWT_SECRET,
+    );
+  });
+
+  afterEach(async () => {
+    await database.closeDatabase();
+    fs.rmSync(directory, { recursive: true, force: true });
+    delete process.env.DATABASE_FILE;
+    delete process.env.JWT_SECRET;
+  });
+
+  test("cria tarefa válida com completed false", async () => {
+    const response = await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "Comprar pão", description: "Na padaria" });
+
+    expect(response.status).toBe(201);
+    expect(response.body).toEqual({
+      id: expect.any(String),
+      title: "Comprar pão",
+      description: "Na padaria",
+      completed: false,
+      createdAt: expect.any(String),
+      updatedAt: expect.any(String),
+    });
+  });
+
+  test("retorna 400 para título inválido", async () => {
+    const response = await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "" });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      error: "O título é obrigatório e deve ter até 100 caracteres",
+    });
+  });
+
+  test("retorna 401 sem token", async () => {
+    const response = await request(app)
+      .post("/tasks")
+      .send({ title: "Comprar pão" });
+
+    expect(response.status).toBe(401);
+  });
+});
