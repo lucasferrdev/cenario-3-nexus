@@ -131,4 +131,50 @@ describe("POST /tasks", () => {
     expect(other.status).toBe(404);
     expect(other.body).toEqual({ error: "Tarefa não encontrada" });
   });
+
+  test("atualiza tarefa própria e altera updatedAt", async () => {
+    const created = await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "Original" });
+    const response = await request(app)
+      .put(`/tasks/${created.body.id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "Atualizada", completed: true });
+
+    expect(response.status).toBe(200);
+    expect(response.body.title).toBe("Atualizada");
+    expect(response.body.completed).toBe(true);
+    expect(response.body.updatedAt).not.toBe(created.body.updatedAt);
+  });
+
+  test("retorna 400 para atualização inválida", async () => {
+    const created = await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "Original" });
+    const response = await request(app)
+      .put(`/tasks/${created.body.id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ completed: "true" });
+
+    expect(response.status).toBe(400);
+  });
+
+  test("retorna 404 ao atualizar tarefa de outro usuário", async () => {
+    const created = await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "Original" });
+    const tokenB = jwt.sign(
+      { sub: "user-b", email: "b@example.com" },
+      process.env.JWT_SECRET,
+    );
+    const response = await request(app)
+      .put(`/tasks/${created.body.id}`)
+      .set("Authorization", `Bearer ${tokenB}`)
+      .send({ completed: true });
+
+    expect(response.status).toBe(404);
+  });
 });

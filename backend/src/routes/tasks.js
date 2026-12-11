@@ -29,6 +29,27 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
+router.put("/:id", async (req, res, next) => {
+  try {
+    const changes = taskService.validateUpdate(req.body);
+    const task = await taskRepository.updateTask(
+      req.user.id,
+      req.params.id,
+      changes,
+    );
+
+    if (!task) {
+      const error = new Error("Tarefa não encontrada");
+      error.status = 404;
+      throw error;
+    }
+
+    res.status(200).json(task);
+  } catch (error) {
+    next(error);
+  }
+});
+
 router.post("/", async (req, res, next) => {
   try {
     const input = taskService.validateCreate(req.body);
