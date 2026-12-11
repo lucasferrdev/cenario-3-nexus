@@ -7,6 +7,7 @@ import TaskFilters, {
   type TaskFilter,
 } from "../components/TaskFilters";
 import ConfirmDialog from "../components/ConfirmDialog";
+import FeedbackAlert from "../components/FeedbackAlert";
 
 export default function Tasks() {
   const { token, user, logout } = useAuth();
@@ -147,16 +148,8 @@ export default function Tasks() {
       <section className="app-content">
         <h1>Minhas tarefas</h1>
 
-        {notice && (
-          <div className="alert alert--success" role="status">
-            {notice}
-          </div>
-        )}
-        {error && (
-          <div className="alert alert--error" role="alert">
-            {error}
-          </div>
-        )}
+        {notice && <FeedbackAlert type="success" message={notice} />}
+        {error && <FeedbackAlert type="error" message={error} />}
 
         <TaskForm saving={saving} onSubmit={createTask} />
 
