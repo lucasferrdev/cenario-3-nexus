@@ -33,6 +33,10 @@ describe("POST /tasks", () => {
       "INSERT INTO users (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
       ["user-a", "A", "a@example.com", "hash", "2026-01-01"],
     );
+    await database.run(
+      "INSERT INTO users (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, ?)",
+      ["user-b", "B", "b@example.com", "hash", "2026-01-01"],
+    );
     token = jwt.sign(
       { sub: "user-a", email: "a@example.com" },
       process.env.JWT_SECRET,
@@ -81,5 +85,28 @@ describe("POST /tasks", () => {
       .send({ title: "Comprar pão" });
 
     expect(response.status).toBe(401);
+  });
+
+  test("lista somente tarefas do usuário autenticado", async () => {
+    await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ title: "Tarefa A" });
+    const tokenB = jwt.sign(
+      { sub: "user-b", email: "b@example.com" },
+      process.env.JWT_SECRET,
+    );
+    await request(app)
+      .post("/tasks")
+      .set("Authorization", `Bearer ${tokenB}`)
+      .send({ title: "Tarefa B" });
+
+    const response = await request(app)
+      .get("/tasks")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toHaveLength(1);
+    expect(response.body[0].title).toBe("Tarefa A");
   });
 });
