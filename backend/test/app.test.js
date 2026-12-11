@@ -1,0 +1,24 @@
+const request = require("supertest");
+const app = require("../src/app");
+
+describe("configuração da API", () => {
+  test("retorna erro JSON para rota inexistente", async () => {
+    const response = await request(app).get("/rota-inexistente");
+
+    expect(response.status).toBe(404);
+    expect(response.headers["content-type"]).toMatch(/json/);
+    expect(response.body).toEqual({ error: "Rota não encontrada" });
+  });
+
+  test("permite a origem configurada do frontend", async () => {
+    const response = await request(app)
+      .options("/rota-inexistente")
+      .set("Origin", "http://localhost:5173")
+      .set("Access-Control-Request-Method", "GET");
+
+    expect(response.headers["access-control-allow-origin"]).toBe(
+      "http://localhost:5173",
+    );
+    expect(response.headers["access-control-allow-credentials"]).toBe("true");
+  });
+});

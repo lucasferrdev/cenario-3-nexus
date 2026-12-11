@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Configurar em `backend/src/server.js` e `backend/src/app.js` o Express, JSON, `PORT` com padrão 3000, CORS configurável e handlers de erro `{error}`.
 - [ ] Configurar em `backend/src/data/database.js` o SQLite em arquivo e criar a tabela `users` com e-mail único.
 - [ ] Implementar em `backend/src/services/authService.js` validação de nome/e-mail/senha, hash forte e consulta de usuários.
 - [ ] Implementar em `backend/src/routes/auth.js` o `POST /auth/register`, incluindo 201 sem senha, 400 e 409, com testes Supertest.
@@ -24,3 +23,4 @@
 ## Concluído
 
 - [x] Criar `package.json` raiz com `npm start`, manifests do backend e frontend e scripts de desenvolvimento/teste/build.
+- [x] Configurar em `backend/src/server.js` e `backend/src/app.js` o Express, JSON, `PORT` com padrão 3000, CORS configurável e handlers de erro `{error}`.
