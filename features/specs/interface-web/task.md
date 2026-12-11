@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Integrar edição e conclusão/reabertura da tarefa ao `PUT /tasks/:id`, mantendo o estado visual após resposta válida.
 - [ ] Integrar exclusão ao `DELETE /tasks/:id`, usando confirmação e removendo a tarefa somente após sucesso.
 - [ ] Aplicar em todas as telas e componentes os tokens existentes, estilos responsivos, foco, contraste, estados desabilitados e acessibilidade.
 - [ ] Testar componentes e estados com Vitest/Testing Library, incluindo validações, carregamento, vazio, erro, filtros e cancelamento.
@@ -24,3 +23,4 @@
 - [x] Criar `frontend/src/components/ConfirmDialog.tsx` para excluir tarefa, com foco inicial em Cancelar, Esc e cancelamento sem alteração.
 - [x] Criar `frontend/src/components/FeedbackAlert.tsx` e conectar mensagens de sucesso/erro da API aos fluxos da interface.
 - [x] Integrar em `frontend/src/pages/Tasks.tsx` criação e listagem da API, atualizando a lista somente após sucesso.
+- [x] Integrar edição e conclusão/reabertura da tarefa ao `PUT /tasks/:id`, mantendo o estado visual após resposta válida.

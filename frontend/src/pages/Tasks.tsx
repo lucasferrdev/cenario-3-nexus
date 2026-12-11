@@ -75,6 +75,32 @@ export default function Tasks() {
     }
   }
 
+  async function editTask(input: api.TaskInput) {
+    if (!token || !editingTask) {
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+
+    try {
+      const updated = await api.updateTask(editingTask.id, input, token);
+      setTasks((current) =>
+        current.map((task) => (task.id === updated.id ? updated : task)),
+      );
+      setEditingTask(null);
+      setNotice("Tarefa atualizada");
+    } catch (updateError) {
+      setError(
+        updateError instanceof api.ApiError
+          ? updateError.message
+          : "Não foi possível editar a tarefa",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function toggleTask(task: api.Task) {
     if (!token) {
       return;
@@ -152,6 +178,15 @@ export default function Tasks() {
         {error && <FeedbackAlert type="error" message={error} />}
 
         <TaskForm saving={saving} onSubmit={createTask} />
+
+        {editingTask && (
+          <TaskForm
+            task={editingTask}
+            saving={saving}
+            onSubmit={editTask}
+            onCancel={() => setEditingTask(null)}
+          />
+        )}
 
         <TaskFilters value={filter} onChange={changeFilter} />
 
