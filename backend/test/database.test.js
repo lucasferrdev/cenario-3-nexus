@@ -58,4 +58,23 @@ describe("database", () => {
       ]),
     );
   });
+
+  test("cria o diretório do arquivo SQLite quando não existe", async () => {
+    const nested = path.join(directory, "nested", "dir", "app.db");
+    process.env.DATABASE_FILE = nested;
+
+    await database.initializeDatabase();
+
+    expect(fs.existsSync(nested)).toBe(true);
+  });
+
+  test("usa um caminho padrão persistente fora do diretório temporário", () => {
+    delete process.env.DATABASE_FILE;
+
+    const fileName = database.resolveDatabaseFile();
+
+    expect(fileName).toBe(database.DEFAULT_DATABASE_FILE);
+    expect(fileName.startsWith(os.tmpdir())).toBe(false);
+    expect(fileName).toMatch(/backend[\\/]data[\\/]cenario-3-nexus\.db$/);
+  });
 });

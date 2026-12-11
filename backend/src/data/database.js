@@ -1,13 +1,24 @@
+const fs = require("fs");
 const path = require("path");
 const sqlite3 = require("sqlite3");
 
 let database;
 
+const DEFAULT_DATABASE_FILE = path.join(
+  __dirname,
+  "..",
+  "..",
+  "data",
+  "cenario-3-nexus.db",
+);
+
 function resolveDatabaseFile() {
-  return (
-    process.env.DATABASE_FILE ||
-    path.join(__dirname, "..", "..", "data", "cenario-3-nexus.db")
-  );
+  const configured = process.env.DATABASE_FILE;
+  if (!configured) {
+    return DEFAULT_DATABASE_FILE;
+  }
+
+  return path.resolve(configured);
 }
 
 function openDatabase(fileName) {
@@ -81,6 +92,7 @@ async function initializeDatabase() {
   }
 
   const fileName = resolveDatabaseFile();
+  fs.mkdirSync(path.dirname(fileName), { recursive: true });
   database = await openDatabase(fileName);
 
   await run(
@@ -130,6 +142,8 @@ async function closeDatabase() {
 }
 
 module.exports = {
+  DEFAULT_DATABASE_FILE,
+  resolveDatabaseFile,
   initializeDatabase,
   closeDatabase,
   run: (sql, params) => initializeDatabase().then((db) => run(db, sql, params)),
