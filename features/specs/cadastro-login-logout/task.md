@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Conectar `frontend/src/App.tsx` às rotas de login/cadastro/área conectada e proteger a área sem sessão.
 - [ ] Estilizar login, cadastro e área conectada com todos os estados, responsividade, foco, acessibilidade e contraste.
 - [ ] Integrar cadastro, login e logout ao backend real, mantendo o token em memória e exibindo mensagens da API.
 - [ ] Testar os componentes e o contexto de autenticação com Vitest/Testing Library, incluindo validações, erros e logout.
@@ -24,3 +23,4 @@
 - [x] Criar `frontend/src/auth/AuthContext.tsx` com token em memória, cadastro, login, logout e remoção ao sair.
 - [x] Criar `frontend/src/pages/Login.tsx` com validação, carregamento, erro genérico, sucesso e link para cadastro.
 - [x] Criar `frontend/src/pages/Register.tsx` com validação, carregamento, erro de duplicidade, sucesso e link para login.
+- [x] Conectar `frontend/src/App.tsx` às rotas de login/cadastro/área conectada e proteger a área sem sessão.
