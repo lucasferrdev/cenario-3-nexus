@@ -11,6 +11,7 @@ describe("POST /auth/register", () => {
   beforeEach(async () => {
     directory = fs.mkdtempSync(path.join(os.tmpdir(), "nexus-auth-route-"));
     process.env.DATABASE_FILE = path.join(directory, "test.db");
+    process.env.JWT_SECRET = "test-secret";
     await database.closeDatabase();
   });
 
@@ -18,6 +19,7 @@ describe("POST /auth/register", () => {
     await database.closeDatabase();
     fs.rmSync(directory, { recursive: true, force: true });
     delete process.env.DATABASE_FILE;
+    delete process.env.JWT_SECRET;
   });
 
   test("cria usuário válido sem retornar a senha", async () => {
@@ -60,6 +62,40 @@ describe("POST /auth/register", () => {
     expect(response.status).toBe(409);
     expect(response.body).toEqual({
       error: "Este e-mail já está cadastrado",
+    });
+  });
+
+  test("retorna token para credenciais válidas", async () => {
+    await request(app).post("/auth/register").send({
+      name: "Maria",
+      email: "maria@example.com",
+      password: "senha123",
+    });
+
+    const response = await request(app).post("/auth/login").send({
+      email: "maria@example.com",
+      password: "senha123",
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.token).toEqual(expect.any(String));
+  });
+
+  test("retorna 401 genérico para credenciais inválidas", async () => {
+    await request(app).post("/auth/register").send({
+      name: "Maria",
+      email: "maria@example.com",
+      password: "senha123",
+    });
+
+    const response = await request(app).post("/auth/login").send({
+      email: "maria@example.com",
+      password: "senha-incorreta",
+    });
+
+    expect(response.status).toBe(401);
+    expect(response.body).toEqual({
+      error: "E-mail ou senha incorretos",
     });
   });
 });
