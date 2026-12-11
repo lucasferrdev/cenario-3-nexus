@@ -5,7 +5,8 @@ interface TaskFormProps {
   idPrefix?: string;
   task?: Task;
   saving: boolean;
-  onSubmit: (input: TaskInput) => Promise<void>;
+  /** Resolve true quando a API confirmou; o formulário de criação é limpo. */
+  onSubmit: (input: TaskInput) => Promise<boolean | void>;
   onCancel?: () => void;
 }
 
@@ -35,7 +36,11 @@ export default function TaskForm({
     }
 
     setError("");
-    await onSubmit({ title: trimmedTitle, description });
+    const saved = await onSubmit({ title: trimmedTitle, description });
+    if (saved === true && !task) {
+      setTitle("");
+      setDescription("");
+    }
   }
 
   return (

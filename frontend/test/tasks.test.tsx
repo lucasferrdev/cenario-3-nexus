@@ -39,4 +39,21 @@ describe("componentes de tarefas", () => {
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(onCancel).toHaveBeenCalled();
   });
+
+  test("limpa o formulário de criação só quando a API confirma", async () => {
+    const onSubmit = vi
+      .fn()
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true);
+    const user = userEvent.setup();
+    render(<TaskForm saving={false} onSubmit={onSubmit} />);
+
+    await user.type(screen.getByLabelText("Título"), "Comprar pão");
+    await user.click(screen.getByRole("button", { name: "Criar tarefa" }));
+    expect(screen.getByLabelText("Título")).toHaveValue("Comprar pão");
+
+    await user.click(screen.getByRole("button", { name: "Criar tarefa" }));
+    expect(screen.getByLabelText("Título")).toHaveValue("");
+  });
 });
+

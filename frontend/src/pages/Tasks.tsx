@@ -80,7 +80,7 @@ export default function Tasks() {
 
   async function createTask(input: api.TaskInput) {
     if (!token) {
-      return;
+      return false;
     }
 
     setSaving(true);
@@ -95,12 +95,14 @@ export default function Tasks() {
         setTasks((current) => [created, ...current]);
       }
       setNotice("Tarefa criada");
+      return true;
     } catch (createError) {
       setError(
         createError instanceof api.ApiError
           ? createError.message
           : "Não foi possível criar a tarefa",
       );
+      return false;
     } finally {
       setSaving(false);
     }
@@ -108,7 +110,7 @@ export default function Tasks() {
 
   async function editTask(input: api.TaskInput) {
     if (!token || !editingTask) {
-      return;
+      return false;
     }
 
     setSaving(true);
@@ -123,12 +125,14 @@ export default function Tasks() {
       );
       setEditingTask(null);
       setNotice("Tarefa atualizada");
+      return true;
     } catch (updateError) {
       setError(
         updateError instanceof api.ApiError
           ? updateError.message
           : "Não foi possível editar a tarefa",
       );
+      return false;
     } finally {
       setSaving(false);
     }
