@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Integrar `frontend/src/pages/Register.tsx` ao backend com validação, carregamento, e-mail duplicado e entrada automática.
 - [ ] Criar `frontend/src/pages/Tasks.tsx` com cabeçalho, usuário, botão Sair, estados carregando/vazio/erro/sucesso e fluxo de tarefas.
 - [ ] Criar `frontend/src/components/TaskForm.tsx` para criar e editar tarefas, com validação de título, descrição, carregamento e mensagens de erro.
 - [ ] Criar `frontend/src/components/TaskList.tsx` e `TaskItem.tsx` para listar tarefas, editar, concluir/reabrir e mostrar tarefa concluída.
@@ -24,3 +23,4 @@
 - [x] Completar `frontend/src/services/api.ts` com métodos de cadastro, login, criação, listagem, consulta, edição, conclusão, exclusão e filtros, usando `VITE_API_URL` e Bearer.
 - [x] Completar `frontend/src/auth/AuthContext.tsx` para manter o token em memória, executar cadastro/login/logout e disponibilizar o usuário conectado.
 - [x] Integrar `frontend/src/pages/Login.tsx` ao backend com validação, carregamento, erro genérico e link para cadastro.
+- [x] Integrar `frontend/src/pages/Register.tsx` ao backend com validação, carregamento, e-mail duplicado e entrada automática.
