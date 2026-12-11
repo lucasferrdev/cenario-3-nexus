@@ -2,7 +2,6 @@
 
 ## Pendente
 
-- [ ] Registrar em `backend/src/app.js` a rota de saúde e garantir que respostas JSON e erros `{error}` sejam consistentes.
 - [ ] Documentar em `.env.example` `PORT`, `DATABASE_FILE` e `VITE_API_URL`.
 - [ ] Testar em `backend/test/health.test.js` o contrato 200, JSON, conteúdo `status: "ok"` e ausência de autenticação.
 - [ ] Testar em `backend/test/persistence.test.js` o início com `PORT` definida, o padrão 3000 e a rejeição de porta inválida.
@@ -15,3 +14,4 @@
 - [x] Configurar em `backend/src/server.js` a leitura de `PORT`, usando 3000 como padrão e retornando erro claro para porta inválida.
 - [x] Configurar em `backend/src/data/database.js` o caminho SQLite por `DATABASE_FILE`, com valor padrão persistente e criação automática das tabelas sem apagar dados.
 - [x] Implementar em `backend/src/routes/health.js` o `GET /health`, sem autenticação, respondendo 200 com `{"status":"ok"}`.
+- [x] Registrar em `backend/src/app.js` a rota de saúde e garantir que respostas JSON e erros `{error}` sejam consistentes.

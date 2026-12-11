@@ -28,4 +28,17 @@ describe("configuração da API", () => {
     expect(response.status).toBe(401);
     expect(response.body).toEqual({ error: "Autenticação necessária" });
   });
+
+  test("retorna erro JSON para corpo malformado", async () => {
+    const response = await request(app)
+      .post("/auth/login")
+      .set("Content-Type", "application/json")
+      .send("{invalido");
+
+    expect(response.status).toBe(400);
+    expect(response.headers["content-type"]).toMatch(/json/);
+    expect(response.body).toEqual({
+      error: "Corpo da requisição não é um JSON válido",
+    });
+  });
 });
